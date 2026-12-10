@@ -1,0 +1,25 @@
+{
+  "name": "playwright-e2e-framework",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Playwright end-to-end tests for the public mb.io crypto trading site",
+  "scripts": {
+    "pretest": "playwright install chromium firefox webkit",
+    "test": "playwright test",
+    "test:smoke": "playwright test --grep @smoke",
+    "test:chromium": "playwright test --project=chromium --project=mobile --project=api",
+    "report": "playwright show-report",
+    "typecheck": "tsc --noEmit",
+    "format": "prettier --write src tests playwright.config.ts README.md",
+    "format:check": "prettier --check src tests playwright.config.ts README.md"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^26.6.11",
+    "prettier": "^3.10.2",
+    "typescript": "^7.0.2"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
