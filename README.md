@@ -1,5 +1,7 @@
 # Playwright end-to-end tests for mb.io
 
+[![Playwright tests](https://github.com/akhmurzin/playwright-e2e-framework/actions/workflows/playwright.yml/badge.svg)](https://github.com/akhmurzin/playwright-e2e-framework/actions/workflows/playwright.yml)
+
 UI test framework for [mb.io](https://mb.io/en), the public site of the MultiBank crypto exchange. It is written in Playwright and TypeScript and checks navigation, the spot market table, page content and a set of failure cases, on three browser engines and an emulated phone.
 
 ## Run it
@@ -20,6 +22,26 @@ Node 20 or newer is required. `npm test` downloads the Playwright browsers on th
 | `npm run format:check`  | Prettier check                                           |
 
 The suite reads the site address from `BASE_URL` and defaults to `https://mb.io`.
+
+## Sample run
+
+Every push runs the full suite on GitHub Actions. The run recorded here is for commit `9367522` on 11 December 2026: 72 passed, 1 skipped, no retries, 3.3 minutes.
+
+| Project                   | Passed | Skipped |
+| ------------------------- | ------ | ------- |
+| chromium                  | 22     | 0       |
+| firefox                   | 22     | 0       |
+| webkit                    | 21     | 1       |
+| mobile (emulated Pixel 7) | 3      | 0       |
+| api                       | 4      | 0       |
+
+![HTML report of the CI run, with results per browser](docs/evidence/ci-report.png)
+
+- [Screenshot of the full list of results](docs/evidence/ci-report-full.png)
+- [The HTML report file](docs/evidence/playwright-report.html). Download it and open it in a browser.
+- Each run in the [Actions tab](https://github.com/akhmurzin/playwright-e2e-framework/actions/workflows/playwright.yml) also attaches its report as the `playwright-report` artifact.
+
+The skipped test is explained under Known limits.
 
 ## What is covered
 
@@ -92,6 +114,16 @@ tests/
 - "Trading pairs" are the rows of the spot market table on the Explore page, and their "categories" are the Hot, Gainers and Losers tabs.
 - The site has no separate App Store and Google Play links. It has one "Download the app" link that redirects by device, so I test that link once as an iPhone and once as an Android phone.
 - The App Store listing is checked in the UAE store, because the app is not listed in every country.
+- The test plan, release readiness checklist and risk matrix are written for the mobile app release described in the QA strategy notes below, since that is the release they would be used for.
+
+## QA strategy notes
+
+Separate from the framework: how I would approach a mobile trading app for iOS and Android that is two weeks from its first public release, with real user funds and no existing tests or QA documentation.
+
+- [Answers to five strategy questions](docs/qa-strategy.md): where I start, how I approach testing, QA inside a sprint, my ideal regression suite, and what would worry me about the release
+- [Test plan](docs/test-plan.md)
+- [Risk matrix](docs/risk-matrix.md)
+- [Release readiness checklist](docs/release-readiness-checklist.md)
 
 ## Findings on the live site
 
@@ -105,7 +137,7 @@ Problems I noticed while building the suite. None of them is hidden by a test.
 
 ## Known limits
 
-- I built and verified the suite from the UAE. A cookie consent banner or a bot check may appear for visitors from other regions and I could not see either from here.
+- The suite passes from the UAE and from GitHub's hosted runners. I have not seen a cookie consent banner or a bot check from either place. Another region may show one, and the suite does not handle it yet.
 - Two external sites linked from the header and footer (`token.multibankgroup.com` and `hacken.io`) answer automated requests with a 403 security challenge. The link test lists them in the report and does not request them.
-- The unreachable API test is skipped on WebKit. The page repeats the failed request, and Playwright's WebKit build blocks only the first one or two attempts and lets the later ones through, so the failure cannot be held there.
+- The unreachable API test is skipped on WebKit. The page repeats the failed request, and Playwright's WebKit build blocks only the first one or two attempts and lets the later ones through, so the failure cannot be held there. The test runs on Chromium and Firefox.
 - There are no visual regression checks. The layout scales with the window width and most content is live data, so image baselines would fail for reasons unrelated to defects.
